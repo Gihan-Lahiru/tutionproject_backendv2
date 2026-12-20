@@ -72,6 +72,7 @@ import { Message } from './database/entities/message.entity';
             type: 'postgres' as const,
             url: process.env.DATABASE_URL,
             ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+            synchronize: true, // auto-sync schema with PostgreSQL
           };
         }
 

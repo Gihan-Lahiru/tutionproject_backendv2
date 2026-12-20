@@ -25,7 +25,7 @@ export class Assignment {
   @Column('text', { nullable: true })
   description?: string;
 
-  @Column('datetime', { nullable: true })
+  @Column('timestamptz', { nullable: true })
   dueDate?: Date;
 
   @Column('text', { nullable: true })
