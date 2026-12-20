@@ -17,6 +17,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { StatsModule } from './stats/stats.module';
 import { AdminModule } from './admin/admin.module';
 import { MessagesModule } from './messages/messages.module';
+import { QuizzesModule } from './quizzes/quizzes.module';
 import { PingModule } from './ping/ping.module';
 
 // Entity imports
@@ -29,6 +30,7 @@ import { Video } from './database/entities/video.entity';
 import { Payment } from './database/entities/payment.entity';
 import { Paper } from './database/entities/paper.entity';
 import { Notification } from './database/entities/notification.entity';
+import { Quiz, Question, QuizOption, QuizAttempt, QuizAnswer } from './database/entities/quiz.entity';
 import { Announcement } from './database/entities/announcement.entity';
 import { Message } from './database/entities/message.entity';
 
@@ -63,6 +65,11 @@ import { Message } from './database/entities/message.entity';
             Notification,
             Announcement,
             Message,
+            Quiz,
+            Question,
+            QuizOption,
+            QuizAttempt,
+            QuizAnswer,
           ],
           synchronize: false,
           autoLoadEntities: true,
@@ -108,6 +115,7 @@ import { Message } from './database/entities/message.entity';
     AdminModule,
     MessagesModule,
     PingModule,
+    QuizzesModule,
   ],
   controllers: [],
   providers: [],
