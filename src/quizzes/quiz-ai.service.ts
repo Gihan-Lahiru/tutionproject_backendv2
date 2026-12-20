@@ -416,7 +416,7 @@ ${studyText.slice(0, 16000)}`;
       throw new Error(`Gemini HTTP ${res.status}: ${errBody}`);
     }
 
-    const data = await res.json();
+    const data = await res.json() as any;
     const rawOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawOutput) {
       throw new Error('Gemini returned empty text');

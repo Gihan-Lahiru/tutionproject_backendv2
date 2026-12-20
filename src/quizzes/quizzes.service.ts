@@ -136,7 +136,7 @@ export class QuizzesService {
 
       return manager.findOne(Quiz, {
         where: { id: quizId },
-        relations: ['questions', 'questions.options', 'class'],
+        relations: { questions: { options: true }, class: true },
       });
     });
   }
@@ -157,11 +157,11 @@ export class QuizzesService {
     const isTeacher = user.role === 'teacher' || user.role === 'admin';
     const quizzes = await this.quizRepo.find({
       where: isTeacher ? {} : { isPublished: true },
-      relations: ['questions', 'class'],
+      relations: { questions: true, class: true },
       order: { createdAt: 'DESC' },
     });
 
-    const classes = await this.classRepo.find({ relations: ['students'] });
+    const classes = await this.classRepo.find({ relations: { students: true } });
     const enrolledClassIds = new Set(
       classes
         .filter((c) => c.students?.some((s) => s.id === user.id))
@@ -242,7 +242,7 @@ export class QuizzesService {
     const isTeacher = user.role === 'teacher' || user.role === 'admin';
     if (isTeacher || !user.id) return;
 
-    const classes = await this.classRepo.find({ relations: ['students'] });
+    const classes = await this.classRepo.find({ relations: { students: true } });
     const enrolledClassIds = new Set(
       classes
         .filter((c) => c.students?.some((s) => s.id === user.id))
@@ -266,7 +266,7 @@ export class QuizzesService {
   async getQuizDetails(quizId: string, user: { id?: string; role: string; grade?: string }) {
     const quiz = await this.quizRepo.findOne({
       where: { id: quizId },
-      relations: ['questions', 'questions.options', 'class'],
+      relations: { questions: { options: true }, class: true },
     });
     if (!quiz) throw new NotFoundException('Quiz not found');
 
@@ -387,7 +387,7 @@ export class QuizzesService {
     const studentId = typeof user === 'string' ? user : user.id;
     const quiz = await this.quizRepo.findOne({
       where: { id: quizId },
-      relations: ['questions', 'questions.options'],
+      relations: { questions: { options: true } },
     });
     if (!quiz) throw new NotFoundException('Quiz not found');
     if (!quiz.isPublished) {
@@ -497,7 +497,7 @@ export class QuizzesService {
 
     const questions = await this.questionRepo.find({
       where: { quizId: attempt.quizId },
-      relations: ['options'],
+      relations: { options: true },
     });
     const questionMap = new Map(questions.map((q) => [q.id, q]));
 
@@ -600,7 +600,7 @@ export class QuizzesService {
 
       const questions = await manager.find(Question, {
         where: { quizId: attempt.quizId },
-        relations: ['options'],
+        relations: { options: true },
       });
       const savedAnswers = await manager.find(QuizAnswer, {
         where: { attemptId },
@@ -646,7 +646,7 @@ export class QuizzesService {
   ) {
     const attempt = await this.attemptRepo.findOne({
       where: { id: attemptId },
-      relations: ['quiz', 'student'],
+      relations: { quiz: true, student: true },
     });
     if (!attempt) throw new NotFoundException('Attempt not found');
 
@@ -665,7 +665,7 @@ export class QuizzesService {
 
     const questions = await this.questionRepo.find({
       where: { quizId: attempt.quizId },
-      relations: ['options'],
+      relations: { options: true },
       order: { orderIndex: 'ASC' },
     });
     const answers = await this.answerRepo.find({ where: { attemptId } });
@@ -733,7 +733,7 @@ export class QuizzesService {
 
     const attempts = await this.attemptRepo.find({
       where: { quizId },
-      relations: ['student'],
+      relations: { student: true },
       order: { submittedAt: 'DESC', startedAt: 'DESC' },
     });
 
@@ -777,7 +777,7 @@ export class QuizzesService {
   async updateAnswerKey(quizId: string, dto: UpdateQuizAnswerKeyDto) {
     const quiz = await this.quizRepo.findOne({
       where: { id: quizId },
-      relations: ['questions', 'questions.options'],
+      relations: { questions: { options: true } },
     });
     if (!quiz) throw new NotFoundException('Quiz not found');
 
@@ -816,7 +816,7 @@ export class QuizzesService {
       // Refresh questions after key change and re-evaluate submitted attempts
       const updatedQuestions = await manager.find(Question, {
         where: { quizId },
-        relations: ['options'],
+        relations: { options: true },
       });
       const submittedAttempts = (
         await manager.find(QuizAttempt, { where: { quizId } })
@@ -855,5 +855,6 @@ export class QuizzesService {
     return this.getQuizDetails(quizId, { role: 'teacher' });
   }
 }
+
 
 

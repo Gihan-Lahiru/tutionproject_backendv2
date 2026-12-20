@@ -26,7 +26,7 @@ import {
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { DashboardAccessGuard } from '../common/guards/dashboard-access.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
-import { Roles } from '../common/decorators/roles.decorator';
+import { RequireRoles } from '../common/decorators/roles.decorator';
 
 @ApiTags('Quizzes')
 @ApiBearerAuth()
@@ -44,20 +44,20 @@ export class QuizzesController {
   }
 
   @Post('quizzes/parse-text')
-  @Roles('teacher', 'admin')
+  @RequireRoles('teacher', 'admin')
   parseQuestionsText(@Body() dto: ParseQuestionsTextDto) {
     return this.quizAiService.parseQuestionsFromText(dto.text);
   }
 
   @Post('quizzes/generate-ai')
-  @Roles('teacher', 'admin')
+  @RequireRoles('teacher', 'admin')
   @UseInterceptors(
     FileInterceptor('file', {
       limits: { fileSize: 15 * 1024 * 1024 }, // up to 15MB
     }),
   )
   async generateQuizWithAi(
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile() file: any,
     @Body() dto: GenerateQuizAiDto,
   ) {
     let text = dto.text || '';
@@ -74,19 +74,19 @@ export class QuizzesController {
   }
 
   @Post('quizzes')
-  @Roles('teacher', 'admin')
+  @RequireRoles('teacher', 'admin')
   createQuiz(@Body() dto: CreateQuizDto, @Req() req: any) {
     return this.quizzesService.createQuiz(dto, req.user.id);
   }
 
   @Patch('quizzes/:id')
-  @Roles('teacher', 'admin')
+  @RequireRoles('teacher', 'admin')
   updateSettings(@Param('id') id: string, @Body() dto: UpdateQuizSettingsDto) {
     return this.quizzesService.updateSettings(id, dto);
   }
 
   @Patch('quizzes/:id/answer-key')
-  @Roles('teacher', 'admin')
+  @RequireRoles('teacher', 'admin')
   updateAnswerKey(
     @Param('id') id: string,
     @Body() dto: UpdateQuizAnswerKeyDto,
@@ -100,19 +100,19 @@ export class QuizzesController {
   }
 
   @Get('quizzes/:id/attempts')
-  @Roles('teacher', 'admin')
+  @RequireRoles('teacher', 'admin')
   getQuizAttempts(@Param('id') id: string) {
     return this.quizzesService.listQuizAttemptsForTeacher(id);
   }
 
   @Post('quizzes/:id/attempts')
-  @Roles('student')
+  @RequireRoles('student')
   startOrResumeAttempt(@Param('id') id: string, @Req() req: any) {
     return this.quizzesService.startOrResumeAttempt(id, req.user);
   }
 
   @Patch('quiz-attempts/:id/answers')
-  @Roles('student')
+  @RequireRoles('student')
   saveAnswers(
     @Param('id') attemptId: string,
     @Body() dto: SaveAttemptAnswersDto,
@@ -122,7 +122,7 @@ export class QuizzesController {
   }
 
   @Post('quiz-attempts/:id/submit')
-  @Roles('student')
+  @RequireRoles('student')
   submitAttempt(@Param('id') attemptId: string, @Req() req: any) {
     return this.quizzesService.submitAttempt(attemptId, req.user.id);
   }
@@ -133,10 +133,12 @@ export class QuizzesController {
   }
 
   @Patch('quiz-attempts/:id/regrade')
-  @Roles('teacher', 'admin')
+  @RequireRoles('teacher', 'admin')
   manualRegrade(@Param('id') attemptId: string, @Body() dto: RegradeAttemptDto) {
     return this.quizzesService.manualRegrade(attemptId, dto);
   }
 }
+
+
 
 
