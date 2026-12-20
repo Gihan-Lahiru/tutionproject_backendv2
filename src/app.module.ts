@@ -17,7 +17,6 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { StatsModule } from './stats/stats.module';
 import { AdminModule } from './admin/admin.module';
 import { MessagesModule } from './messages/messages.module';
-import { QuizzesModule } from './quizzes/quizzes.module';
 import { PingModule } from './ping/ping.module';
 
 // Entity imports
@@ -115,7 +114,6 @@ import { Message } from './database/entities/message.entity';
     AdminModule,
     MessagesModule,
     PingModule,
-    QuizzesModule,
   ],
   controllers: [],
   providers: [],
