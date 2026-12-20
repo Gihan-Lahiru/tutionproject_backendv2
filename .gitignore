@@ -35,6 +35,14 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 
+# Migration / export scripts (contain credentials)
+check_hostinger.js
+export_hostinger.js
+hostinger_export_data.json
+hostinger_export_schema.json
+migrate_to_supabase.js
+test_pooler.js
+
 # Coverage
 coverage/
 .nyc_output/
@@ -47,3 +55,5 @@ coverage/
 dist/
 build/
 *.tsbuildinfo
+.vercel
+.env*.local

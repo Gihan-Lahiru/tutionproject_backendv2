@@ -10,8 +10,27 @@ export class UploadService {
   private s3Client: S3Client | null = null;
   private useS3 = false;
   private bucketName = '';
+  private useSupabase = false;
+  private supabaseUrl = '';
+  private supabaseKey = '';
+  private supabaseBucket = '';
 
   constructor() {
+    // Check for Supabase Storage first (preferred)
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
+    const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET || 'tuition-uploads';
+
+    if (supabaseUrl && supabaseKey) {
+      this.useSupabase = true;
+      this.supabaseUrl = supabaseUrl;
+      this.supabaseKey = supabaseKey;
+      this.supabaseBucket = supabaseBucket;
+      this.logger.log(`Supabase Storage initialized. Bucket: ${supabaseBucket}, URL: ${supabaseUrl}`);
+      return;
+    }
+
+    // Fall back to DigitalOcean Spaces
     const endpoint = process.env.DO_SPACES_ENDPOINT;
     const key = process.env.DO_SPACES_KEY;
     const secret = process.env.DO_SPACES_SECRET;
@@ -35,7 +54,7 @@ export class UploadService {
         this.logger.error(`Failed to initialize DigitalOcean Spaces client: ${err.message}. Falling back to local storage.`);
       }
     } else {
-      this.logger.log('DigitalOcean Spaces credentials not fully configured. Using local disk storage.');
+      this.logger.log('No cloud storage configured. Using local disk storage.');
     }
   }
 
@@ -47,6 +66,35 @@ export class UploadService {
     const originalName = String(file.originalname || filename).trim();
     const relativePath = `${folder}/${filename}`.replace(/\/+/g, '/');
 
+    // Try Supabase Storage first
+    if (this.useSupabase) {
+      try {
+        const uploadUrl = `${this.supabaseUrl}/storage/v1/object/${this.supabaseBucket}/${relativePath}`;
+        
+        const response = await fetch(uploadUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${this.supabaseKey}`,
+            'Content-Type': file.mimetype || 'application/octet-stream',
+          },
+          body: file.buffer,
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Supabase upload failed: ${response.status} ${errorText}`);
+        }
+
+        const publicUrl = `${this.supabaseUrl}/storage/v1/object/public/${this.supabaseBucket}/${relativePath}`;
+        
+        this.logger.log(`File uploaded successfully to Supabase Storage: ${publicUrl}`);
+        return { secure_url: publicUrl, public_id: relativePath, original_name: originalName };
+      } catch (err) {
+        this.logger.error(`Supabase Storage upload failed: ${err.message}. Trying fallback...`);
+      }
+    }
+
+    // Try DigitalOcean Spaces
     if (this.useS3 && this.s3Client) {
       try {
         const command = new PutObjectCommand({
@@ -85,6 +133,28 @@ export class UploadService {
   }
 
   async deleteFile(publicId: string) {
+    // Try Supabase Storage first
+    if (this.useSupabase && !publicId.startsWith('local:')) {
+      try {
+        const deleteUrl = `${this.supabaseUrl}/storage/v1/object/${this.supabaseBucket}/${publicId}`;
+        
+        const response = await fetch(deleteUrl, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${this.supabaseKey}`,
+          },
+        });
+
+        if (response.ok) {
+          this.logger.log(`Deleted file from Supabase Storage: ${publicId}`);
+          return { result: 'deleted' };
+        }
+      } catch (err) {
+        this.logger.warn(`Failed to delete from Supabase Storage: ${publicId}: ${err.message}`);
+      }
+    }
+
+    // Try DigitalOcean Spaces
     if (this.useS3 && this.s3Client && !publicId.startsWith('local:')) {
       try {
         const command = new DeleteObjectCommand({
@@ -100,6 +170,7 @@ export class UploadService {
       }
     }
 
+    // Try local storage
     try {
       const uploadsRoot = join(process.cwd(), 'uploads');
       const absolutePath = join(uploadsRoot, publicId.replace(/^local:/, ''));
