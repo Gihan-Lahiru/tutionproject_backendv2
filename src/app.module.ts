@@ -42,6 +42,9 @@ import { Message } from './database/entities/message.entity';
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
+      serveStaticOptions: {
+        fallthrough: true,
+      },
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],

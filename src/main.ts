@@ -89,10 +89,12 @@ async function bootstrap(): Promise<NestExpressApplication> {
   // Global exception filter
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  // Serve uploaded files
-  app.useStaticAssets(join(process.cwd(), 'uploads'), {
-    prefix: '/uploads/',
-  });
+  // Serve uploaded files (local only - on Vercel files are served via cloud storage)
+  if (!process.env.VERCEL) {
+    app.useStaticAssets(join(process.cwd(), 'uploads'), {
+      prefix: '/uploads/',
+    });
+  }
 
   // Swagger
   const swaggerConfig = new DocumentBuilder()
