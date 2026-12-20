@@ -8,6 +8,7 @@
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "nest build",
+    "vercel-build": "npm run build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "dev": "nest start --watch",
@@ -46,6 +47,7 @@
     "passport": "latest",
     "passport-jwt": "latest",
     "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
     "reflect-metadata": "latest",
     "rimraf": "latest",
     "rxjs": "latest",

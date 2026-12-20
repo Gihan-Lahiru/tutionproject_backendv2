@@ -1,4 +1,3 @@
-import 'pg'; // force pg into the Vercel bundle for TypeORM postgres driver
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
