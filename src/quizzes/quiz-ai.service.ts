@@ -1,10 +1,6 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { CreateQuestionDto } from './dto/quiz.dto';
 
-// Dynamic require for pdf-parse v2
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const pdfParseModule = require('pdf-parse');
-
 export interface ParsedQuizImportResult {
   questions: CreateQuestionDto[];
   totalParsed: number;
@@ -35,6 +31,9 @@ export class QuizAiService {
 
     if (isPdf) {
       try {
+        // Lazy require inside function body — avoids pdf-parse reading test files at module load time
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const pdfParseModule = require('pdf-parse');
         const PDFParseClass = pdfParseModule?.PDFParse || pdfParseModule;
         if (typeof PDFParseClass === 'function' && PDFParseClass.prototype?.getText) {
           const parser = new PDFParseClass({ data: file.buffer });
