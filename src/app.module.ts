@@ -45,30 +45,46 @@ import { Message } from './database/entities/message.entity';
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: () => ({
-        type: 'mysql',
-        host: process.env.DB_HOST || 'localhost',
-        port: parseInt(process.env.DB_PORT || '3306'),
-        username: process.env.DB_USER || 'root',
-        password: process.env.DB_PASSWORD || '',
-        database: process.env.DB_NAME || 'mydb',
-        entities: [
-          User,
-          Class,
-          Assignment,
-          Submission,
-          Note,
-          Video,
-          Payment,
-          Paper,
-          Notification,
-          Announcement,
-          Message,
-        ],
-        synchronize: false,
-        autoLoadEntities: true,
-        logging: process.env.DB_LOGGING === 'true',
-      }),
+      useFactory: () => {
+        const dbType = (process.env.DB_TYPE || 'postgres') as 'postgres' | 'mysql';
+        const baseConfig = {
+          entities: [
+            User,
+            Class,
+            Assignment,
+            Submission,
+            Note,
+            Video,
+            Payment,
+            Paper,
+            Notification,
+            Announcement,
+            Message,
+          ],
+          synchronize: false,
+          autoLoadEntities: true,
+          logging: process.env.DB_LOGGING === 'true',
+        };
+
+        if (dbType === 'postgres') {
+          return {
+            ...baseConfig,
+            type: 'postgres' as const,
+            url: process.env.DATABASE_URL,
+            ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+          };
+        }
+
+        return {
+          ...baseConfig,
+          type: 'mysql' as const,
+          host: process.env.DB_HOST || 'localhost',
+          port: parseInt(process.env.DB_PORT || '3306'),
+          username: process.env.DB_USER || 'root',
+          password: process.env.DB_PASSWORD || '',
+          database: process.env.DB_NAME || 'mydb',
+        };
+      },
     }),
     AuthModule,
     AnnouncementsModule,
