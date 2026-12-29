@@ -26,3 +26,23 @@ export class AnnouncementsController {
     return { announcements };
   }
 }
+
+@Controller('api/announcements')
+@UseGuards(JwtAuthGuard)
+export class GeneralAnnouncementsController {
+  constructor(private announcementsService: AnnouncementsService) {}
+
+  @Get()
+  async findForUser(@Request() req: any) {
+    const user = req.user;
+    
+    // If user has a class, get announcements for that class
+    if (user?.tuitionClass) {
+      const announcements = await this.announcementsService.findByClass(user.tuitionClass);
+      return { announcements };
+    }
+    
+    // Otherwise return empty array
+    return { announcements: [] };
+  }
+}
