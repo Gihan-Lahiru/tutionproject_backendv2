@@ -60,17 +60,15 @@ export class NotificationsController {
     const userName = (req.user as any).name || 'Student';
     
     // Create a test notification
+    const message = body.message || `Test push notification for ${userName}! 🔔 This is to verify your push notifications are working correctly.`;
+    
     const notification = await this.notificationsService.create({
       userId,
-      type: 'announcement',
-      message: body.message || `Test push notification for ${userName}! 🔔 This is to verify your push notifications are working correctly.`,
-      title: body.title || 'Test Push Notification',
+      type: body.type || 'announcement',
+      message,
     });
 
-    return {
-      success: true,
-      message: 'Test push notification sent',
-      notification,
-    };
+    // Return the notification directly (some mobile apps expect this format)
+    return notification;
   }
 }
