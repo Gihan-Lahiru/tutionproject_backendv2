@@ -53,4 +53,24 @@ export class NotificationsController {
   async delete(@Param('id') id: string) {
     return this.notificationsService.delete(id);
   }
+
+  @Post('test-push')
+  async testPush(@Req() req: Request, @Body() body: any) {
+    const userId = (req.user as any).id;
+    const userName = (req.user as any).name || 'Student';
+    
+    // Create a test notification
+    const notification = await this.notificationsService.create({
+      userId,
+      type: 'announcement',
+      message: body.message || `Test push notification for ${userName}! 🔔 This is to verify your push notifications are working correctly.`,
+      title: body.title || 'Test Push Notification',
+    });
+
+    return {
+      success: true,
+      message: 'Test push notification sent',
+      notification,
+    };
+  }
 }
